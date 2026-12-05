@@ -41,7 +41,7 @@ export function parseBody(event) {
 }
 
 export function store() {
-  return getStore(STORE_NAME);
+  return getStore({ name: STORE_NAME, consistency: "strong" });
 }
 
 export async function loadList(listId) {
