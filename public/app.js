@@ -146,20 +146,24 @@ function renderList() {
   renderBudget();
 }
 
+function showList(data) {
+  currentListId = data.id;
+  currentList = data;
+  createPanel.classList.add("hidden");
+  listPanel.classList.remove("hidden");
+  surpriseBoxEl.classList.add("hidden");
+  renderList();
+  showStatus("");
+  const url = new URL(window.location.href);
+  url.searchParams.set("list", data.id);
+  window.history.replaceState(null, "", url);
+}
+
 async function loadList(id) {
   showStatus("Loading wishlist...");
   try {
     const data = await api("/api/get-list?id=" + encodeURIComponent(id));
-    currentListId = data.id;
-    currentList = data;
-    createPanel.classList.add("hidden");
-    listPanel.classList.remove("hidden");
-    surpriseBoxEl.classList.add("hidden");
-    renderList();
-    showStatus("");
-    const url = new URL(window.location.href);
-    url.searchParams.set("list", data.id);
-    window.history.replaceState(null, "", url);
+    showList(data);
   } catch (err) {
     showStatus("Could not load that wishlist: " + err.message, true);
   }
@@ -168,13 +172,15 @@ async function loadList(id) {
 async function claimWish(wishId, name) {
   showStatus("Claiming...");
   try {
-    await api("/api/claim", {
+    const updated = await api("/api/claim", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ listId: currentListId, wishId, name }),
     });
+    const index = currentList.wishes.findIndex((w) => w.id === wishId);
+    if (index !== -1) currentList.wishes[index] = updated;
+    renderList();
     showStatus("Claimed. Thanks, " + name + "!");
-    await loadList(currentListId);
   } catch (err) {
     showStatus(err.message, true);
   }
@@ -183,13 +189,15 @@ async function claimWish(wishId, name) {
 async function unclaimWish(wishId, name) {
   showStatus("Unclaiming...");
   try {
-    await api("/api/unclaim", {
+    const updated = await api("/api/unclaim", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ listId: currentListId, wishId, name }),
     });
+    const index = currentList.wishes.findIndex((w) => w.id === wishId);
+    if (index !== -1) currentList.wishes[index] = updated;
+    renderList();
     showStatus("Wish is available again.");
-    await loadList(currentListId);
   } catch (err) {
     showStatus(err.message, true);
   }
@@ -206,7 +214,7 @@ document.getElementById("create-form").addEventListener("submit", async (event) 
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name }),
     });
-    await loadList(data.id);
+    showList({ id: data.id, name: data.name, wishes: [] });
     showStatus("Wishlist created. Share the link with your family!");
   } catch (err) {
     showStatus(err.message, true);
@@ -222,7 +230,7 @@ document.getElementById("wish-form").addEventListener("submit", async (event) =>
   if (!title) return;
   showStatus("Adding wish...");
   try {
-    await api("/api/add-wish", {
+    const newWish = await api("/api/add-wish", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -234,8 +242,9 @@ document.getElementById("wish-form").addEventListener("submit", async (event) =>
       }),
     });
     document.getElementById("wish-form").reset();
+    currentList.wishes.push(newWish);
+    renderList();
     showStatus("Wish added.");
-    await loadList(currentListId);
   } catch (err) {
     showStatus(err.message, true);
   }
