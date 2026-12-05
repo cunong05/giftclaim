@@ -1,0 +1,1 @@
+{"dependencies":{"@netlify/blobs":"latest"},"description":"GiftClaim, a shared family wishlist with claim-to-avoid-duplicates, built for Netlify Unwrapped Track 1","name":"giftclaim","scripts":{"dev":"netlify dev"},"type":"module","version":"1.0.0"}

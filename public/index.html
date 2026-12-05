@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GiftClaim - Shared family wishlist</title>
+  <meta name="description" content="GiftClaim is a shared family wishlist. Claim a wish so nobody buys the same gift twice.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1 class="logo">🎁 GiftClaim</h1>
+      <p class="tagline">One wishlist for the whole family. Claim a wish, and nobody buys the same gift twice.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p id="status" class="status" role="status"></p>
+
+    <section id="create-panel" class="card">
+      <h2>Start a new wishlist</h2>
+      <p>Give your wishlist a name, then share the link with your family.</p>
+      <form id="create-form">
+        <label for="list-name">Wishlist name</label>
+        <input id="list-name" type="text" maxlength="60" required placeholder="e.g. Mom's Birthday">
+        <button type="submit" class="btn primary">Create wishlist</button>
+      </form>
+      <p class="note">No login needed. Anyone with the link can view and claim wishes on this list.</p>
+    </section>
+
+    <section id="list-panel" class="hidden">
+      <div class="list-head">
+        <div>
+          <h2 id="list-title"></h2>
+          <p class="muted">Share this link with your family:</p>
+          <p class="share-row">
+            <code id="share-url"></code>
+            <button id="copy-link" type="button" class="btn small">Copy link</button>
+          </p>
+        </div>
+        <button id="surprise-btn" type="button" class="btn accent">🎲 Surprise me</button>
+      </div>
+
+      <div class="card budget-card">
+        <h3>Budget meter</h3>
+        <div class="meter"><div id="meter-fill" class="meter-fill"></div></div>
+        <p id="budget-text" class="muted"></p>
+      </div>
+
+      <div id="surprise-box" class="card surprise hidden"></div>
+
+      <section class="card">
+        <h3>Add a wish</h3>
+        <form id="wish-form">
+          <div class="grid">
+            <div>
+              <label for="wish-title">What do you wish for? *</label>
+              <input id="wish-title" type="text" maxlength="100" required placeholder="e.g. Cozy wool scarf">
+            </div>
+            <div>
+              <label for="wish-for">For whom?</label>
+              <input id="wish-for" type="text" maxlength="40" placeholder="e.g. Mom">
+            </div>
+            <div>
+              <label for="wish-url">Link (optional)</label>
+              <input id="wish-url" type="url" placeholder="https://example.com/product">
+            </div>
+            <div>
+              <label for="wish-price">Price in USD (optional)</label>
+              <input id="wish-price" type="number" min="0" max="100000" step="0.01" placeholder="e.g. 25">
+            </div>
+          </div>
+          <button type="submit" class="btn primary">Add wish</button>
+        </form>
+      </section>
+
+      <section>
+        <h3>Wishes</h3>
+        <p id="empty-note" class="muted">No wishes yet. Add the first one above.</p>
+        <ul id="wish-list" class="wish-list"></ul>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>GiftClaim is a public demo for Netlify Unwrapped. Lists are public to anyone with the link, and there is no login. Built with Netlify Functions and Netlify Blobs.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
